@@ -1,13 +1,12 @@
-import { useCallback, useState, type HTMLAttributes } from 'react';
+import { useCallback, useState, type HTMLAttributes, type MouseEvent } from 'react';
 import type { City } from '../cities/types';
 import { ClockFace } from '../faces/ClockFace';
-import { isNight, STATUS_LABEL, statusAt } from '../hours/status';
 import { useAppState } from '../state/AppStateProvider';
-import { effectiveHours, effectiveStyle, type CardEntry } from '../state/types';
-import { resolveHour12 } from '../time/hour12';
+import type { CardEntry } from '../state/types';
 import { useTime } from '../time/TimeProvider';
-import { dayRelation, dstChange, dstNoticeText, offsetDiffLabel, zoned } from '../time/zoned';
 import { CardMenu } from './CardMenu';
+import { ClockInfo } from './ClockInfo';
+import { buildClockView } from './clockView';
 
 type Props = {
   city: City;
@@ -15,27 +14,29 @@ type Props = {
   homeZone: string;
   isHome: boolean;
   dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
+  onEnlarge?: () => void;
 };
 
-const RELATION_LABEL = { tomorrow: 'Tomorrow', yesterday: 'Yesterday', same: '' } as const;
-
-export function ClockCard({ city, entry, homeZone, isHome, dragHandleProps }: Props) {
+export function ClockCard({ city, entry, homeZone, isHome, dragHandleProps, onEnlarge }: Props) {
   const { state, dispatch } = useAppState();
   const { instant } = useTime();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  const hour12 = resolveHour12(state.settings.hour12);
-  const dt = zoned(city.zone, instant);
-  const status = statusAt(dt, effectiveHours(entry, state.settings));
-  const offset = offsetDiffLabel(homeZone, city.zone, instant);
-  const relation = dayRelation(homeZone, city.zone, instant);
-  const dst = dstChange(city.zone, instant);
-  const timeText = dt.toFormat(hour12 ? 'h:mm a' : 'HH:mm');
-  const place = [city.province !== city.name ? city.province : '', city.country].filter(Boolean).join(', ');
+  const view = buildClockView(city, entry, homeZone, instant, state.settings);
+
+  const handleCardClick = (e: MouseEvent<HTMLElement>) => {
+    if (!onEnlarge || menuOpen) return;
+    if ((e.target as HTMLElement).closest('button, a, input, select, .card-menu')) return;
+    onEnlarge();
+  };
 
   return (
-    <article className={`card${isNight(status) ? ' card--night' : ''}`} aria-label={city.name}>
+    <article
+      className={`card${view.night ? ' card--night' : ''}${onEnlarge ? ' card--clickable' : ''}`}
+      aria-label={city.name}
+      onClick={handleCardClick}
+    >
       <div className="card__top">
         {dragHandleProps ? (
           <button type="button" className="icon-btn card__drag" aria-label={`Reorder ${city.name}`} {...dragHandleProps}>
@@ -51,6 +52,17 @@ export function ClockCard({ city, entry, homeZone, isHome, dragHandleProps }: Pr
           </span>
         )}
         <span className="card__spacer" />
+        {onEnlarge && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Enlarge ${city.name} clock`}
+            title="Enlarge clock"
+            onClick={onEnlarge}
+          >
+            ⤢
+          </button>
+        )}
         <button
           type="button"
           className="icon-btn"
@@ -73,45 +85,17 @@ export function ClockCard({ city, entry, homeZone, isHome, dragHandleProps }: Pr
 
       <div className="card__face">
         <ClockFace
-          dt={dt}
-          hour12={hour12}
-          night={isNight(status)}
-          style={effectiveStyle(entry, state.settings)}
-          offsetLabel={offset}
-          label={`${city.name}, ${timeText} ${dt.toFormat('cccc')}`}
+          dt={view.dt}
+          hour12={view.hour12}
+          night={view.night}
+          style={view.style}
+          offsetLabel={view.offset}
+          label={view.label}
           size={150}
         />
       </div>
 
-      <h2 className="card__city">{city.name}</h2>
-      <p className="card__place">{place}</p>
-      <p className="card__meta">
-        <span className="card__time">{timeText}</span>
-        <span aria-hidden="true"> · </span>
-        <span>{dt.toFormat('ccc')}</span>
-        {relation !== 'same' && (
-          <>
-            {' '}
-            <span className="card__relation">{RELATION_LABEL[relation]}</span>
-          </>
-        )}
-        {!isHome && (
-          <>
-            <span aria-hidden="true"> · </span>
-            <span>{offset}</span>
-          </>
-        )}
-      </p>
-      <p className="card__badges">
-        <span className={`badge badge--${status}`}>{STATUS_LABEL[status]}</span>
-        {entry.hours && <span className="badge badge--custom">custom hours</span>}
-      </p>
-      {dst && (
-        <p className="card__dst">
-          <span aria-hidden="true">⟲ </span>
-          <span>{dstNoticeText(dst)}</span>
-        </p>
-      )}
+      <ClockInfo city={city} entry={entry} isHome={isHome} view={view} />
     </article>
   );
 }

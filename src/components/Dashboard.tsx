@@ -21,12 +21,13 @@ import type { CardEntry } from '../state/types';
 import { browserZone } from '../time/browserZone';
 import { resolveHour12 } from '../time/hour12';
 import { ClockCard } from './ClockCard';
+import { ClockModal } from './ClockModal';
 import { MeetingPlanner } from './MeetingPlanner';
 import { SettingsSheet } from './SettingsSheet';
 import { ShareBanner } from './ShareBanner';
 import { TopBar } from './TopBar';
 
-function SortableCard(props: { city: City; entry: CardEntry; homeZone: string; isHome: boolean }) {
+function SortableCard(props: { city: City; entry: CardEntry; homeZone: string; isHome: boolean; onEnlarge: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: props.entry.id });
   return (
     <li
@@ -44,6 +45,7 @@ export function Dashboard() {
   const [cities, setCities] = useState<City[] | null>(null);
   const [shared, setShared] = useState<string[] | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [enlargedId, setEnlargedId] = useState<string | null>(null);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -128,6 +130,8 @@ export function Dashboard() {
   const homeCity = state.homeCityId ? byId.get(state.homeCityId) : undefined;
   const homeZone = homeCity?.zone ?? browserZone();
   const visible = state.cities.filter((e) => byId.has(e.id));
+  const enlargedEntry = enlargedId ? visible.find((e) => e.id === enlargedId) : undefined;
+  const enlargedCity = enlargedEntry ? byId.get(enlargedEntry.id) : undefined;
 
   return (
     <div className="app">
@@ -172,6 +176,7 @@ export function Dashboard() {
                     entry={entry}
                     homeZone={homeZone}
                     isHome={entry.id === state.homeCityId}
+                    onEnlarge={() => setEnlargedId(entry.id)}
                   />
                 ))}
               </ul>
@@ -179,6 +184,15 @@ export function Dashboard() {
           </DndContext>
         )}
       </main>
+      {enlargedCity && enlargedEntry && (
+        <ClockModal
+          city={enlargedCity}
+          entry={enlargedEntry}
+          homeZone={homeZone}
+          isHome={enlargedEntry.id === state.homeCityId}
+          onClose={() => setEnlargedId(null)}
+        />
+      )}
       {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
       {toast && (
         <div className="toast" role="status">

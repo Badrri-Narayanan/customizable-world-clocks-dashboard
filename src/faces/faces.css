@@ -43,3 +43,23 @@
 .lcd__ampm { font-size: 0.8rem; margin-left: 0.3rem; }
 
 @media (prefers-reduced-motion: reduce) { .flip--animating { animation: none; } }
+
+/* Enlarged modal faces */
+.face--large.face--analog .react-clock__mark__number { font-size: 1.15em; }
+.face--large .digital__time { font-size: clamp(3.5rem, 12vw, 5.5rem); }
+.face--large .digital__ampm { font-size: 1.4rem; }
+.face--large .digital__date { margin-top: 0.9rem; font-size: 1.1rem; }
+.face--large .flip { gap: 0.45rem; }
+.face--large .flip__tile { width: 3.8rem; height: 5.2rem; border-radius: 0.7rem; font-size: 3.5rem; }
+.face--large .flip__colon { font-size: 3rem; }
+.face--large .flip__ampm { font-size: 1.05rem; margin-left: 0.35rem; }
+.face--large .lcd { border-width: 8px; border-radius: 0.9rem; padding: 0.85rem 1.5rem; }
+.face--large .lcd__date { font-size: 1rem; }
+.face--large .lcd__time { font-size: clamp(2.8rem, 10vw, 4.2rem); }
+.face--large .lcd__sec { font-size: 1.8rem; }
+.face--large .lcd__ampm { font-size: 1.05rem; }
+
+@media (max-width: 480px) {
+  .face--large .flip__tile { width: 2.9rem; height: 4.1rem; font-size: 2.7rem; }
+  .face--large .flip__colon { font-size: 2.2rem; }
+}

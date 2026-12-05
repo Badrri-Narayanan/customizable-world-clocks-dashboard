@@ -110,8 +110,10 @@ h1, h2, h3, p { margin: 0; }
 .card {
   position: relative; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 10px 14px 16px; box-shadow: var(--shadow); text-align: center; display: flex; flex-direction: column; gap: 4px;
-  transition: background 0.4s;
+  transition: background 0.4s, transform 0.15s, border-color 0.15s;
 }
+.card--clickable { cursor: pointer; }
+.card--clickable:hover { border-color: var(--accent); transform: translateY(-1px); }
 .card--night { background: var(--night-card); }
 .card__top { display: flex; align-items: center; gap: 4px; margin: 0 -6px; }
 .card__spacer { flex: 1; }
@@ -168,6 +170,21 @@ h1, h2, h3, p { margin: 0; }
 .sheet h3 { font-size: 0.95rem; margin: 18px 0 6px; }
 .sheet__head { display: flex; justify-content: space-between; align-items: center; }
 .sheet__hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+
+/* Enlarged clock modal */
+.clock-modal {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--fg);
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; box-shadow: var(--shadow); margin: auto;
+}
+.clock-modal::backdrop { background: rgb(10 12 20 / 0.55); backdrop-filter: blur(4px); }
+.clock-modal--night { background: var(--night-card); }
+.clock-modal__body { padding: 18px 22px 26px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.clock-modal__top { display: flex; align-items: center; gap: 6px; margin: 0 -6px; }
+.clock-modal__top .icon-btn { border-color: transparent; background: transparent; color: var(--muted); }
+.clock-modal__face { display: flex; justify-content: center; align-items: center; min-height: 270px; margin: 8px 0 12px; }
+.clock-modal .card__city { font-size: 1.65rem; }
+.clock-modal .card__place { font-size: 0.95rem; }
+.clock-modal .card__meta { font-size: 1.1rem; }
 
 /* Phones */
 @media (max-width: 720px) {

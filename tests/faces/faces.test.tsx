@@ -48,3 +48,8 @@ test.each(STYLE_IDS)('ClockFace renders style %s with an accessible label (AC9)'
   render(<ClockFace {...base} hour12={false} style={style} offsetLabel="+5h 30m" />);
   expect(screen.getByRole('img', { name: base.label })).toBeInTheDocument();
 });
+
+test.each(STYLE_IDS)('ClockFace applies face--large when large is true for %s', (style) => {
+  render(<ClockFace {...base} hour12={false} style={style} offsetLabel="+5h 30m" large />);
+  expect(screen.getByRole('img', { name: base.label })).toHaveClass('face--large');
+});

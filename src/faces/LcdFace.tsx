@@ -1,8 +1,8 @@
 import { faceClass, type FaceProps } from './types';
 
-export function LcdFace({ dt, hour12, night, label }: FaceProps) {
+export function LcdFace({ dt, hour12, night, label, large }: FaceProps) {
   return (
-    <div role="img" aria-label={label} className={faceClass('lcd', night)}>
+    <div role="img" aria-label={label} className={faceClass('lcd', night, large)}>
       <div className="lcd">
         <div className="lcd__date">{dt.toFormat('ccc dd LLL').toUpperCase()}</div>
         <div className="lcd__time">
