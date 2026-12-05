@@ -24,10 +24,10 @@ function FlipDigit({ digit }: { digit: string }) {
   );
 }
 
-export function FlipFace({ dt, hour12, night, label }: FaceProps) {
+export function FlipFace({ dt, hour12, night, label, large }: FaceProps) {
   const [h, m] = dt.toFormat(hour12 ? 'hh:mm' : 'HH:mm').split(':');
   return (
-    <div role="img" aria-label={label} className={faceClass('flip', night)}>
+    <div role="img" aria-label={label} className={faceClass('flip', night, large)}>
       <div className="flip">
         <FlipDigit digit={h[0]} />
         <FlipDigit digit={h[1]} />

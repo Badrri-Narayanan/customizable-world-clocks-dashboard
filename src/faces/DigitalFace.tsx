@@ -1,8 +1,8 @@
 import { faceClass, type FaceProps } from './types';
 
-export function DigitalFace({ dt, hour12, night, label, offsetLabel }: FaceProps & { offsetLabel: string }) {
+export function DigitalFace({ dt, hour12, night, label, large, offsetLabel }: FaceProps & { offsetLabel: string }) {
   return (
-    <div role="img" aria-label={label} className={faceClass('digital', night)}>
+    <div role="img" aria-label={label} className={faceClass('digital', night, large)}>
       <div className="digital">
         <div className="digital__time">
           <span>{dt.toFormat(hour12 ? 'h:mm' : 'HH:mm')}</span>

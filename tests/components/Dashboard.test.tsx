@@ -143,3 +143,51 @@ describe('top bar', () => {
     expect(await screen.findByText('Link copied')).toBeInTheDocument();
   });
 });
+
+describe('enlarged clock modal', () => {
+  beforeEach(() => seedState({ cities: [{ id: LONDON.id }, { id: SYDNEY.id }], homeCityId: LONDON.id }));
+
+  test('clicking a tile opens the enlarged clock and closes via button, Escape, or backdrop', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Dashboard />);
+    const sydney = await card('Sydney');
+
+    await user.click(within(sydney).getByText('Sydney'));
+    const dialog = screen.getByRole('dialog', { name: 'Sydney enlarged clock' });
+    expect(dialog).toHaveAttribute('open');
+    expect(within(dialog).getByRole('img')).toHaveClass('face--large');
+    expect(within(dialog).getByText('3:40 AM')).toBeInTheDocument();
+
+    // Clicking inside the modal body keeps it open
+    await user.click(within(dialog).getByText('Sydney'));
+    expect(screen.getByRole('dialog', { name: 'Sydney enlarged clock' })).toBeInTheDocument();
+
+    // Close button closes it
+    await user.click(within(dialog).getByRole('button', { name: 'Close Sydney clock' }));
+    expect(screen.queryByRole('dialog', { name: 'Sydney enlarged clock' })).toBeNull();
+
+    // Enlarge button also opens it, Escape closes it
+    await user.click(within(sydney).getByRole('button', { name: 'Enlarge Sydney clock' }));
+    expect(screen.getByRole('dialog', { name: 'Sydney enlarged clock' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Sydney enlarged clock' })).toBeNull();
+
+    // Backdrop click (clicking dialog element itself) closes it
+    await user.click(within(sydney).getByRole('img'));
+    const reopened = screen.getByRole('dialog', { name: 'Sydney enlarged clock' });
+    fireEvent.click(reopened);
+    expect(screen.queryByRole('dialog', { name: 'Sydney enlarged clock' })).toBeNull();
+  });
+
+  test('clicking card action buttons does not open the enlarged clock', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Dashboard />);
+    await card('Sydney');
+
+    await user.click(screen.getByRole('button', { name: 'Options for Sydney' }));
+    expect(screen.queryByRole('dialog', { name: 'Sydney enlarged clock' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Sydney' }));
+    expect(screen.queryByRole('dialog', { name: 'Sydney enlarged clock' })).toBeNull();
+  });
+});

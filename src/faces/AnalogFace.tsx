@@ -23,9 +23,9 @@ const VARIANT_PROPS = {
   },
 } as const;
 
-export function AnalogFace({ dt, night, label, size = 150, variant }: FaceProps & { variant: AnalogVariant }) {
+export function AnalogFace({ dt, night, label, size = 150, large, variant }: FaceProps & { variant: AnalogVariant }) {
   return (
-    <div role="img" aria-label={label} className={`${faceClass('analog', night)} face--${variant}`}>
+    <div role="img" aria-label={label} className={`${faceClass('analog', night, large)} face--${variant}`}>
       <Clock value={toWallClockDate(dt)} size={size} {...VARIANT_PROPS[variant]} />
     </div>
   );
