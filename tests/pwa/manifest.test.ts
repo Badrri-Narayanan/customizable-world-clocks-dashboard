@@ -11,6 +11,8 @@ describe.skipIf(!existsSync(resolve(__dirname, '../../dist')))('built PWA manife
     const m = read();
     // Relative URLs so the app works under a sub-path such as GitHub Pages' /<repo>/.
     expect(m).toMatchObject({ name: 'World Clock', short_name: 'Clocks', start_url: './', scope: './', display: 'standalone' });
+    // Unique on the shared GitHub Pages origin, and equal to the id existing installs derived from start_url.
+    expect(new URL(m.id, 'https://badrri-narayanan.github.io').pathname).toBe('/customizable-world-clocks-dashboard/');
     expect(m.theme_color).toMatch(/^#/);
     expect(m.background_color).toMatch(/^#/);
   });
