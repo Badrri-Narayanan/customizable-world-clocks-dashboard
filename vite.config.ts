@@ -18,6 +18,9 @@ export default defineConfig({
         name: 'World Clock',
         short_name: 'Clocks',
         description: 'See the time for the people you care about, anywhere in the world.',
+        // Chrome resolves `id` against the origin, not this folder, and every app on the GitHub Pages
+        // origin shares that origin. This matches the start_url-derived id that existing installs already use.
+        id: 'customizable-world-clocks-dashboard/',
         start_url: './',
         scope: './',
         display: 'standalone',
